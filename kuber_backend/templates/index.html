@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simplify Gold AI</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        input, button { padding: 8px; margin: 5px 0; width: 300px; }
+        #response, #purchaseMessage { margin-top: 20px; }
+        #purchaseSection { display: none; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Simplify Gold AI</h1>
+
+    <h3>Ask a Question about Gold Investment:</h3>
+    <input type="text" id="questionInput" placeholder="Type your question..." />
+    <button onclick="askGold()">Ask</button>
+
+    <div id="response"></div>
+
+    <div id="purchaseSection">
+        <h3>Purchase Digital Gold:</h3>
+        <input type="number" id="amountInput" placeholder="Amount to purchase" />
+        <button onclick="purchaseGold()">Purchase</button>
+        <div id="purchaseMessage"></div>
+    </div>
+
+    <script>
+        const userId = 0;  // Example user ID
+
+        async function askGold() {
+            const question = document.getElementById("questionInput").value;
+            if (!question) return alert("Please enter a question.");
+
+            const res = await fetch("http://127.0.0.1:8000/ask_gold", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ user_id: userId, question })
+            });
+            const data = await res.json();
+            document.getElementById("response").innerText = data.answer;
+
+            // Show purchase section if the answer contains the nudge
+            if (data.answer.toLowerCase().includes("simplify money app")) {
+                document.getElementById("purchaseSection").style.display = "block";
+            } else {
+                document.getElementById("purchaseSection").style.display = "none";
+            }
+        }
+
+        async function purchaseGold() {
+            const amount = parseFloat(document.getElementById("amountInput").value);
+            if (!amount || amount <= 0) return alert("Enter a valid amount.");
+
+            const res = await fetch("http://127.0.0.1:8000/purchase_gold", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ user_id: userId, amount })
+            });
+            const data = await res.json();
+            document.getElementById("purchaseMessage").innerText = data.message;
+        }
+    </script>
+</body>
+</html>
